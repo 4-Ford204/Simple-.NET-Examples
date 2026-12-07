@@ -2,6 +2,7 @@
 
 namespace Authentication.Repositories.Implementations.SLTs
 {
+    [Service(ServiceLifetime.Scoped)]
     public class Scoped : IScoped
     {
         public Guid Guid { get; set; }

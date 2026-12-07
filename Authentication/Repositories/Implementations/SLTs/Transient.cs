@@ -2,6 +2,7 @@
 
 namespace Authentication.Repositories.Implementations.SLTs
 {
+    [Service(ServiceLifetime.Transient)]
     public class Transient : ITransient
     {
         public Guid Guid { get; set; }

@@ -1,4 +1,4 @@
-using Authentication.Models;
+using Authentication.Models.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -53,7 +53,7 @@ namespace Authentication.Controllers
                 }
             }
 
-            return BadRequest();
+            return BadRequest(ModelState);
         }
     }
 }

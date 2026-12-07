@@ -1,12 +1,13 @@
-﻿using Authentication.Repositories.Implementations.SLTs;
-using Authentication.Repositories.Interfaces.SLTs;
-
-namespace Authentication.Installers
+﻿namespace Authentication.Installers
 {
     public class SystemInstaller : IInstaller
     {
         public void InstallServices(IServiceCollection services, IConfiguration configuration)
         {
+            services.AddServices();
+
+            services.AddHttpClient();
+
             services.AddControllers().AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.AllowTrailingCommas = false;
@@ -16,10 +17,6 @@ namespace Authentication.Installers
 
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
-
-            services.AddTransient<ITransient, Transient>();
-            services.AddScoped<IScoped, Scoped>();
-            services.AddSingleton<ISingleton, Singleton>();
         }
 
         public void ConfigureRequestPiplineAsync(WebApplication app)

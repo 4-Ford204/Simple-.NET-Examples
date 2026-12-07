@@ -15,7 +15,8 @@ namespace Authentication.Controllers
         private readonly ISingleton _firstSingleton;
         private readonly ISingleton _secondSingleton;
 
-        public SLTsController(ILogger<SLTsController> logger,
+        public SLTsController(
+            ILogger<SLTsController> logger,
             ITransient firstTransient,
             ITransient secondTransient,
             IScoped firstScoped,

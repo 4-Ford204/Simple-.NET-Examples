@@ -2,6 +2,7 @@
 
 namespace Authentication.Repositories.Implementations.SLTs
 {
+    [Service(ServiceLifetime.Singleton)]
     public class Singleton : ISingleton
     {
         public Guid Guid { get; set; }
