@@ -27,6 +27,10 @@
                 app.UseSwaggerUI();
             }
 
+            app.UseStaticFiles();
+
+            app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().WithMethods());
+
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
