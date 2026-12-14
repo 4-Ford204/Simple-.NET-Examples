@@ -1,7 +1,7 @@
-﻿using Authentication.Installers;
-using Authentication.Models.Assistant;
+﻿using Authentication.Application.Commands;
+using Authentication.Application.Queries;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace Authentication.Controllers
 {
@@ -10,22 +10,44 @@ namespace Authentication.Controllers
     public class AssistantController : ControllerBase
     {
         private readonly ILogger<AssistantController> _logger;
-        private readonly AssistantConfiguration _configuration;
-        private readonly HttpClient _httpClient;
+        private readonly IMediator _mediator;
 
-        public AssistantController(
-            ILogger<AssistantController> logger,
-            IOptions<AssistantConfiguration> configuration,
-            IHttpClientFactory httpClientFactory)
+        public AssistantController(ILogger<AssistantController> logger, IMediator mediator)
         {
             _logger = logger;
-            _configuration = configuration.Value;
-            _httpClient = httpClientFactory.CreateClient();
-            _httpClient.BaseAddress = new Uri("https://api.telegram.org/");
+            _mediator = mediator;
+        }
+
+        [HttpGet("GetNotifications")]
+        public async Task<IActionResult> GetNotifications(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var request = new GetUsersQuery();
+                var users = await _mediator.Send(request, cancellationToken);
+                var notifications = new List<string>();
+
+                foreach (var user in users)
+                {
+                    if (user.Birthday.Day == DateTime.Today.Day && user.Birthday.Month == DateTime.Today.Month)
+                    {
+                        var notification = $"Happy Birthday to {user.Name}";
+                        await _mediator.Send(new SendMessageCommand() { Message = notification });
+                        notifications.Add(notification);
+                    }
+                }
+
+                return Ok(notifications);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpPost("SendMessage")]
-        public async Task<IActionResult> SendMessage([FromBody] SendMessageDTO sendMessageDTO, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> SendMessage([FromBody] SendMessageCommand request, CancellationToken cancellationToken = default)
         {
             if (!ModelState.IsValid)
             {
@@ -34,20 +56,7 @@ namespace Authentication.Controllers
 
             try
             {
-                var URL = $"/bot{_configuration.Token}/sendMessage";
-                var body = new
-                {
-                    chat_id = _configuration.ChatId,
-                    text = sendMessageDTO.Message
-                };
-
-                var response = await _httpClient.PostAsJsonAsync(URL, body, cancellationToken);
-
-                response.EnsureSuccessStatusCode();
-
-                var content = await response.Content.ReadFromJsonAsync<object>(cancellationToken);
-
-                return Ok(content);
+                return Ok(await _mediator.Send(request, cancellationToken));
             }
             catch (Exception ex)
             {

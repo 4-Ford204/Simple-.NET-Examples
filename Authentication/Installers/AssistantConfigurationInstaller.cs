@@ -1,6 +1,6 @@
 ﻿namespace Authentication.Installers
 {
-    public class AssistantInstaller : IInstaller
+    public class AssistantConfigurationInstaller : IInstaller
     {
         public void InstallServices(IServiceCollection services, IConfiguration configuration)
         {

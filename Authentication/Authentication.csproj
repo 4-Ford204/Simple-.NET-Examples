@@ -8,9 +8,14 @@
 
 	<ItemGroup>
 		<PackageReference Include="Devlooped.Extensions.DependencyInjection.Attributed" Version="2.2.0" />
+		<PackageReference Include="MediatR" Version="12.4.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
 		<PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="7.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="DatabaseContext\" />
 	</ItemGroup>
 
 </Project>
