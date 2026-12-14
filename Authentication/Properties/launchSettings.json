@@ -18,8 +18,8 @@
       "applicationUrl": "https://localhost:7024;http://localhost:5053",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "DEFAULT_NAME": "duylth@gmail.com",
-        "DEFAULT_PASSWORD": "duylth#authen"
+        "DEFAULT_NAME": "adminorh@gmail.com",
+        "DEFAULT_PASSWORD": "Admin#123"
       }
     }
   }
