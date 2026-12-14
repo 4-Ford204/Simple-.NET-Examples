@@ -18,4 +18,10 @@
 		<Folder Include="DatabaseContext\" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Content Update="DatabaseContext\user.json">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	</ItemGroup>
+
 </Project>
