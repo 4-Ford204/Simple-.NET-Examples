@@ -1,10 +1,12 @@
 ﻿using Authentication.Application.Commands;
 using Authentication.Application.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Authentication.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("authentication/[controller]")]
     public class AssistantController : ControllerBase
@@ -18,6 +20,7 @@ namespace Authentication.Controllers
             _mediator = mediator;
         }
 
+        [AllowAnonymous]
         [HttpGet("GetNotifications")]
         public async Task<IActionResult> GetNotifications(CancellationToken cancellationToken = default)
         {

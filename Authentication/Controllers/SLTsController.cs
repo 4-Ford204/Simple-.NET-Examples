@@ -1,8 +1,10 @@
 ﻿using Authentication.Repositories.Interfaces.SLTs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Authentication.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("authentication/[controller]")]
     public class SLTsController : ControllerBase
