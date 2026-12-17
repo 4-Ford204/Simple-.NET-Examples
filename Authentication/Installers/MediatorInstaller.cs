@@ -8,9 +8,5 @@ namespace Authentication.Installers
         {
             services.AddMediatR(options => options.RegisterServicesFromAssembly(Assembly.GetAssembly(typeof(Program))!));
         }
-
-        public void ConfigureRequestPiplineAsync(WebApplication app)
-        {
-        }
     }
 }

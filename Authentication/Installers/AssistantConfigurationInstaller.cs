@@ -6,10 +6,6 @@
         {
             services.Configure<AssistantConfiguration>(configuration.GetSection("AssistantConfiguration"));
         }
-
-        public void ConfigureRequestPiplineAsync(WebApplication app)
-        {
-        }
     }
 
     public class AssistantConfiguration

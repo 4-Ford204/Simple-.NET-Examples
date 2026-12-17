@@ -22,10 +22,5 @@ namespace Authentication.Installers
                 );
             });
         }
-
-        public void ConfigureRequestPiplineAsync(WebApplication app)
-        {
-            app.UseRateLimiter();
-        }
     }
 }
