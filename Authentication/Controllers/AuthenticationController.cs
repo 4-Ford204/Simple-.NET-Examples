@@ -1,6 +1,9 @@
 using Authentication.Application.Commands;
+using Authentication.Application.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Authentication.Controllers
 {
@@ -17,8 +20,8 @@ namespace Authentication.Controllers
             _mediator = mediator;
         }
 
-        [HttpPost("GenerateJWTToken")]
-        public async Task<IActionResult> GenerateJWTToken([FromBody] GenerateTokenCommand request)
+        [HttpPost("GenerateToken")]
+        public async Task<IActionResult> GenerateToken([FromBody] GenerateTokenCommand request, CancellationToken cancellationToken = default)
         {
             if (!ModelState.IsValid)
             {
@@ -33,7 +36,46 @@ namespace Authentication.Controllers
 
             try
             {
-                return Ok(await _mediator.Send(request));
+                return Ok(await _mediator.Send(request, cancellationToken));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpPost("RegenerateToken")]
+        public async Task<IActionResult> RegenerateToken([FromBody] GetRefreshTokenQuery request, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var token = await _mediator.Send(request, cancellationToken);
+
+                if (token == null)
+                {
+                    return Unauthorized();
+                }
+
+                var tokenBytes = Encoding.UTF8.GetBytes(token);
+                var requestTokenBytes = Encoding.UTF8.GetBytes(request.Token);
+
+                if (tokenBytes.Length != requestTokenBytes.Length ||
+                    !CryptographicOperations.FixedTimeEquals(tokenBytes, requestTokenBytes))
+                {
+                    return Unauthorized();
+                }
+
+                return Ok(await _mediator.Send(new GenerateTokenCommand()
+                {
+                    Name = request.Name,
+                    Password = request.Token
+                }, cancellationToken));
             }
             catch (Exception ex)
             {

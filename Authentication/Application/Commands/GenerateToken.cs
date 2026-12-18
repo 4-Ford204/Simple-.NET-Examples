@@ -1,8 +1,10 @@
-﻿using MediatR;
+﻿using Authentication.Repositories.Interfaces;
+using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Authentication.Application.Commands
@@ -19,11 +21,16 @@ namespace Authentication.Application.Commands
     {
         private readonly ILogger<GenerateTokenCommandHandler> _logger;
         private readonly IConfiguration _configuration;
+        private readonly ICache _cache;
 
-        public GenerateTokenCommandHandler(ILogger<GenerateTokenCommandHandler> logger, IConfiguration configuration)
+        public GenerateTokenCommandHandler(
+            ILogger<GenerateTokenCommandHandler> logger,
+            IConfiguration configuration,
+            ICache cache)
         {
             _logger = logger;
             _configuration = configuration;
+            _cache = cache;
         }
 
         public async Task<object> Handle(GenerateTokenCommand request, CancellationToken cancellationToken)
@@ -42,11 +49,15 @@ namespace Authentication.Application.Commands
                 Expires = time.Add(TimeSpan.FromSeconds(int.Parse(_configuration["JWTConfiguration:Expires"] ?? "300"))),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWTConfiguration:Key"] ?? "")), SecurityAlgorithms.HmacSha256)
             };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
+            var accessToken = tokenHandler.CreateToken(tokenDescriptor);
+            var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+            await _cache.SetAsync($"RefreshToken:{request.Name}", refreshToken, TimeSpan.FromDays(7), cancellationToken);
 
             return new
             {
-                Token = tokenHandler.WriteToken(token),
+                AccessToken = tokenHandler.WriteToken(accessToken),
+                RefreshToken = refreshToken,
                 Expiration = tokenDescriptor.Expires
             };
         }
