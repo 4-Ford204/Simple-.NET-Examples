@@ -26,7 +26,6 @@ namespace Authentication
 
             app.UseStaticFiles();
 
-
             app.UseRouting();
 
             app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
